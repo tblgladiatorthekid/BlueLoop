@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const nextCursor = collections.length === PAGE_SIZE ? collections[collections.length - 1].id : null;
+    const nextCursor = collections.length === PAGE_SIZE ? collections[collections.length - 1]!.id : null;
 
     return NextResponse.json({
       collections: collections.map((c) => ({

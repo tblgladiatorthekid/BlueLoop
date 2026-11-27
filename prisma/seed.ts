@@ -53,7 +53,7 @@ async function main() {
       { name: "Polystyrene (Styrofoam)", code: "EPS", isRecyclable: true, active: false },
     ].map((c) => prisma.wasteCategory.create({ data: c }))
   );
-  const byCode = Object.fromEntries(categories.map((c) => [c.code, c]));
+  const byCode = Object.fromEntries(categories.map((c) => [c.code, c])) as Record<string, typeof categories[0]>;
 
   // --- BBC <-> NGN conversion peg -----------------------------------------
   await prisma.bbcConversionRate.create({
@@ -71,52 +71,52 @@ async function main() {
   await prisma.rewardRate.createMany({
     data: [
       {
-        wasteCategoryId: byCode.PET.id,
+        wasteCategoryId: byCode.PET!.id,
         ratePerKgBbc: 267, // ~NGN120/kg / 0.45
         createdBy: SYSTEM_ACTOR,
         sourceNote:
           "Pilot payout benchmarked to Ecobarter's quoted ~NGN120/kg for bottles (team notes; UNVERIFIED, re-check). Deliberately well below the NGN520-620/kg Lagos recyclers pay for clean PET (Nairametrics, Jul 2025) so the platform keeps a margin to fund operations. Admin can change this live via /api/admin/reward-rates.",
       },
       {
-        wasteCategoryId: byCode.ALU_CAN.id,
+        wasteCategoryId: byCode.ALU_CAN!.id,
         ratePerKgBbc: 800, // ~NGN360/kg / 0.45
         createdBy: SYSTEM_ACTOR,
         sourceNote:
           "Pilot payout benchmarked to Ecobarter's quoted ~NGN360/kg for cans (team notes; UNVERIFIED, re-check). Lagos scrap buyers quote aluminum at NGN1,800-3,000/kg (V-Martins Recycling, Apr 2026), so this leaves a wide margin. Admin can change this live.",
       },
       {
-        wasteCategoryId: byCode.HDPE.id,
+        wasteCategoryId: byCode.HDPE!.id,
         ratePerKgBbc: 267, // ~NGN120/kg / 0.45
         createdBy: SYSTEM_ACTOR,
         sourceNote:
           "ASSUMPTION: set equal to the PET payout, using Ecobarter's general plastic rate as the benchmark (no HDPE-specific competitor figure). Lagos collectors report HDPE buy-in of NGN300-350/kg (Nairametrics, Jul 2025). Re-verify.",
       },
       {
-        wasteCategoryId: byCode.NYLON.id,
+        wasteCategoryId: byCode.NYLON!.id,
         ratePerKgBbc: 50,
         createdBy: SYSTEM_ACTOR,
         sourceNote: "DUMMY VALUE for demo purposes only — not researched.",
       },
       {
-        wasteCategoryId: byCode.FOOD_PKG.id,
+        wasteCategoryId: byCode.FOOD_PKG!.id,
         ratePerKgBbc: 40,
         createdBy: SYSTEM_ACTOR,
         sourceNote: "DUMMY VALUE for demo purposes only — not researched.",
       },
       {
-        wasteCategoryId: byCode.FISHING_PLASTIC.id,
+        wasteCategoryId: byCode.FISHING_PLASTIC!.id,
         ratePerKgBbc: 60,
         createdBy: SYSTEM_ACTOR,
         sourceNote: "DUMMY VALUE for demo purposes only — not researched.",
       },
       {
-        wasteCategoryId: byCode.OTHER_RECYCLABLE.id,
+        wasteCategoryId: byCode.OTHER_RECYCLABLE!.id,
         ratePerKgBbc: 30,
         createdBy: SYSTEM_ACTOR,
         sourceNote: "DUMMY VALUE for demo purposes only — not researched.",
       },
       {
-        wasteCategoryId: byCode.NON_RECYCLABLE.id,
+        wasteCategoryId: byCode.NON_RECYCLABLE!.id,
         ratePerKgBbc: 0,
         createdBy: SYSTEM_ACTOR,
         sourceNote: "No reward by design — logged for volume tracking only.",
@@ -134,9 +134,9 @@ async function main() {
       isPlaceholder: true,
       acceptedMaterials: {
         create: [
-          { wasteCategoryId: byCode.PET.id },
-          { wasteCategoryId: byCode.HDPE.id },
-          { wasteCategoryId: byCode.ALU_CAN.id },
+          { wasteCategoryId: byCode.PET!.id },
+          { wasteCategoryId: byCode.HDPE!.id },
+          { wasteCategoryId: byCode.ALU_CAN!.id },
         ],
       },
     },
@@ -153,10 +153,10 @@ async function main() {
       status: "ACTIVE",
       acceptedMaterials: {
         create: [
-          { wasteCategoryId: byCode.PET.id },
-          { wasteCategoryId: byCode.HDPE.id },
-          { wasteCategoryId: byCode.ALU_CAN.id },
-          { wasteCategoryId: byCode.NYLON.id },
+          { wasteCategoryId: byCode.PET!.id },
+          { wasteCategoryId: byCode.HDPE!.id },
+          { wasteCategoryId: byCode.ALU_CAN!.id },
+          { wasteCategoryId: byCode.NYLON!.id },
         ],
       },
     },

@@ -46,7 +46,7 @@ async function getActiveRewardRate(
       `No active reward rate configured for waste category ${wasteCategoryId}. An admin must configure one before this material can be verified.`
     );
   }
-  return rates[0];
+  return rates[0]!;
 }
 
 async function getActiveConversionRate(tx: Prisma.TransactionClient, atDate: Date) {
