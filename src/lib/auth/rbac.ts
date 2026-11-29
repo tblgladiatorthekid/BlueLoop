@@ -19,6 +19,18 @@ export class ApiError extends Error {
   }
 }
 
+/** Next.js throws framework control-flow errors (static-generation bailout,
+ * redirect, notFound, …) that carry a string `digest`. They must propagate to
+ * the framework rather than being turned into JSON 500s by route catch blocks. */
+function isFrameworkControlFlowError(err: unknown): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "digest" in err &&
+    typeof (err as { digest?: unknown }).digest === "string"
+  );
+}
+
 /** Returns the session or throws a 401. Use for any route that requires
  * being logged in but doesn't care which role. */
 export async function requireSession(req: NextRequest): Promise<SessionPayload> {
@@ -47,6 +59,18 @@ export async function requireRole(req: NextRequest, allowedRoles: UserRole[]): P
  * Every route handler should end its catch block with `return
  * apiErrorResponse(err)` rather than reimplementing this mapping. */
 export function apiErrorResponse(err: unknown): NextResponse {
+  // Next.js signals control flow (static-generation bailout, redirects,
+  // notFound(), etc.) by throwing errors tagged with a string `digest` —
+  // e.g. DYNAMIC_SERVER_USAGE when a route reads request.cookies during the
+  // build's static prerender pass. These are NOT application failures: the
+  // route is correctly dynamic and must be left for Next.js to handle. If we
+  // swallow them here we'd log a bogus "Unhandled API error" and emit a 500
+  // for a request that should render dynamically. Re-throw so the framework
+  // keeps control; genuine application errors fall through to the handlers
+  // below unchanged.
+  if (isFrameworkControlFlowError(err)) {
+    throw err;
+  }
   if (err instanceof ApiError) {
     return NextResponse.json({ error: err.code, message: err.message }, { status: err.status });
   }
