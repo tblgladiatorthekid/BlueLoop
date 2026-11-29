@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
         ...(includeInactive ? {} : { status: "ACTIVE" }),
       },
       include: {
-        acceptedMaterials: { include: { wasteCategory: { select: { name: true, code: true } } } },
+        acceptedMaterials: { include: { wasteCategory: { select: { id: true, name: true, code: true } } } },
         location: { select: { name: true, region: true } },
       },
       orderBy: { name: "asc" },
