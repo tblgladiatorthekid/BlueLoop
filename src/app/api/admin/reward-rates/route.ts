@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireRole, apiErrorResponse } from "@/lib/auth/rbac";
+import { requireRole, ApiError, apiErrorResponse } from "@/lib/auth/rbac";
 
 export async function GET(req: NextRequest) {
   try {
@@ -38,6 +38,26 @@ export async function POST(req: NextRequest) {
     const session = await requireRole(req, ["ADMIN"]);
     const body = createSchema.parse(await req.json());
     const now = new Date();
+
+    // A rate is what makes a material rewardable (the reward engine picks any
+    // active RewardRate for the category, regardless of the category's own
+    // `active` flag). Pricing an inactive category — e.g. EPS/METAL_MESH,
+    // seeded inactive until a buyer is confirmed — would silently make it
+    // rewardable, so refuse it here rather than relying on the UI to hide it.
+    const category = await prisma.wasteCategory.findUnique({
+      where: { id: body.wasteCategoryId },
+      select: { active: true },
+    });
+    if (!category) {
+      throw new ApiError(404, "NOT_FOUND", "Waste category not found.");
+    }
+    if (!category.active) {
+      throw new ApiError(
+        409,
+        "CATEGORY_INACTIVE",
+        "This material is inactive and cannot be priced until it is activated."
+      );
+    }
 
     const newRate = await prisma.$transaction(async (tx) => {
       await tx.rewardRate.updateMany({

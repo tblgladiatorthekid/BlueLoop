@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
 
     const orgs = await prisma.organization.findMany({
       where: includeInactive ? {} : { status: "ACTIVE" },
-      include: { acceptedMaterials: { include: { wasteCategory: { select: { name: true, code: true } } } } },
+      include: { acceptedMaterials: { include: { wasteCategory: { select: { id: true, name: true, code: true } } } } },
       orderBy: { name: "asc" },
     });
 
